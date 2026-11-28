@@ -1,6 +1,7 @@
 import { Combobox } from '@/components/combobox'
 import { DialogLayout } from '@/components/dialog-layout'
 import { FormField } from '@/components/form-field'
+import { PropertyList, PropertyRow } from '@/components/property-list'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -119,26 +120,24 @@ export function CharacterSheet({
           {currentClass ? (
             <section className="flex flex-col gap-2">
               <SectionTitle>Spellcasting</SectionTitle>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-foreground/60">Ability</span>
-                  <span className="font-medium">
-                    {ABILITY_LABELS[castKey]} ({formatMod(castMod)})
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-foreground/60">Proficiency</span>
-                  <span className="font-medium">{formatMod(prof)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-foreground/60">Save DC</span>
-                  <span className="font-semibold text-active">{dc}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-foreground/60">Attack Bonus</span>
-                  <span className="font-semibold text-active">{formatMod(atk)}</span>
-                </div>
-              </div>
+              <PropertyList
+                contentSlot={[
+                  <PropertyRow
+                    key="ability"
+                    label="Ability"
+                    value={`${ABILITY_LABELS[castKey]} (${formatMod(castMod)})`}
+                    valueClassName="font-medium"
+                  />,
+                  <PropertyRow key="prof" label="Proficiency" value={formatMod(prof)} valueClassName="font-medium" />,
+                  <PropertyRow key="dc" label="Save DC" value={dc} valueClassName="font-semibold text-active" />,
+                  <PropertyRow
+                    key="atk"
+                    label="Attack Bonus"
+                    value={formatMod(atk)}
+                    valueClassName="font-semibold text-active"
+                  />,
+                ]}
+              />
             </section>
           ) : (
             <p className="text-xs text-foreground/60">Select a class to see spellcasting stats.</p>
