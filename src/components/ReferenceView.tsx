@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import { CardLayout } from '@/components/card-layout'
 import { Combobox } from '@/components/combobox'
 import { EmptyState } from '@/components/empty-state'
+import { FilterBar } from '@/components/filter-bar'
 import { NoSpellsYet } from '@/components/NoSpellsYet'
 import { SpellBadges, SpellFacts } from '@/components/SpellFacts'
 import { SearchInput } from '@/components/ui/search-input'
@@ -37,24 +38,35 @@ export function ReferenceView({ knownSpells, spellById, onManage }: ReferenceVie
     })
   }, [resolved, search, levelFilter])
 
+  const isFiltered = search !== '' || levelFilter !== 'all'
+  const clearFilters = () => {
+    setSearch('')
+    setLevelFilter('all')
+  }
+
   if (knownSpells.length === 0) {
     return <NoSpellsYet onManage={onManage} />
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex gap-2 flex-wrap">
-        <SearchInput
-          label="Search my spells"
-          placeholder="Search…"
-          value={search}
-          onChangeText={setSearch}
-          wrapperClassName="w-full sm:w-40 sm:flex-1 min-w-0"
-        />
-        <Combobox aria-label="Level" className="w-36" options={levels} value={levelFilter} onValueChange={setLevelFilter} />
-      </div>
-
-      <p className="text-xs text-foreground/60" aria-live="polite">{filtered.length} of {resolved.length} spells</p>
+      <FilterBar
+        contentSlot={
+          <>
+            <SearchInput
+              label="Search my spells"
+              placeholder="Search…"
+              value={search}
+              onChangeText={setSearch}
+              wrapperClassName="w-full sm:w-40 sm:flex-1 min-w-0"
+            />
+            <Combobox aria-label="Level" className="w-36" options={levels} value={levelFilter} onValueChange={setLevelFilter} />
+          </>
+        }
+        status={`${filtered.length} of ${resolved.length} spells`}
+        isFiltered={isFiltered}
+        onClear={clearFilters}
+      />
 
       {filtered.length === 0 ? (
         <EmptyState compact title="No spells match your filter." />
